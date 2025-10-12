@@ -29,28 +29,160 @@ loadouts = {
 # sdilene gadgety pro vsechny buildy
 shared_gadgets = {"gadgets": ["FRAG GRENADE", "PYRO GRENADE", "SMOKE GRENADE", "FLASHBANG", "GAS GRENADE", "GOO GRENADE"]}
 
+
+def choose_build():
+    print("Choose your build:\n 1. Light\n 2. Medium\n 3. Heavy\n")
+    while True:
+        try:
+            selected_build = int(input("Enter your build choice, type only the number of your choice: ").strip())
+            if selected_build < 1 or selected_build > len(builds):
+                print("Invalid choice. Please choose a number from 1 to 3.")
+                continue
+        except ValueError:
+            print("Invalid input. Please enter a number (1, 2 or 3).")
+            continue
+        else:
+            build = builds[selected_build - 1]  # převod čísla na string/jmeno buildu
+            return build  # vrátí vybraný build   
+        
+def choose_weapon(build):
+    print(f"Choose your weapon preferred weapons for {build}:")
+    while True:
+        try:
+            weapons = loadouts[build]["weapons"]
+            for i, weap in enumerate(weapons, 1):
+                print(f"{i}. {weap}")
+            selected_weapon = int(input("Enter your weapon choice, type only the number of your choice: "))
+            if selected_weapon < 1 or selected_weapon > len(weapons):
+                print("Invalid choice. Please choose valid number.")
+                continue
+        except ValueError:
+            print("Invalid weapon name. Please enter a valid weapon name from the list.")
+        else:
+            weapon = weapons[selected_weapon - 1] # prevod cisla na string/jmeno zbrane
+            return weapon     
+        
+def choose_specialization(build):
+    print(f"Choose your preferred specialization for {build}:")
+    while True:
+        try:
+            specializations = loadouts[build]["specializations"]
+            for i, spec in enumerate(specializations, 1):
+                print(f"{i}. {spec}")
+            selected_specialization = int(input("Enter your specialization choice, type only the number of your choice: "))
+            if selected_specialization < 1 or selected_specialization > len(specializations):
+                print("Invalid choice. Please choose valid number.")
+                continue
+        except ValueError:
+            print("Invalid specialization number. Please enter a valid specialization number from the list. ")
+        else:
+            specialization = specializations[selected_specialization - 1] # prevod cisla na specializaci
+            return specialization
+        
+def choose_gadgets(build):
+    print(f"Choose your preferred gadget for {build}:")
+    while True:
+        try:
+            gadget = loadouts[build]["gadgets"] + shared_gadgets["gadgets"]
+            for i, gadg in enumerate(gadget, 1):
+                print(f"{i}. {gadg}")
+            selected_gadget = int(input("Enter your gadget choice, type only the number of your choice: "))
+            if selected_gadget < 1 or selected_gadget > len(gadget):
+                print("Invalid choice. Please choose valid number.")
+                continue
+        except ValueError:
+            print("Invalid gadget number. Please enter a valid gadget number from the list. ")
+        else:
+            gadget = gadget[selected_gadget - 1] # prevod cisla na gadget
+            return gadget
+        
+def choose_multiple_gadgets(build):
+    chosen_gadgets = []
+    available = loadouts[build]["gadgets"] + shared_gadgets["gadgets"]
+    
+    while len(chosen_gadgets) < 3:
+        gadget = choose_gadgets(build) # vybere 1 gadget 
+        if gadget in chosen_gadgets:
+            print("You already chose this gadget, please choose different one. ")
+            continue
+        chosen_gadgets.append(gadget)
+        
+        if len(chosen_gadgets) < 3:
+            again = input("Do you want to choose another gadget? ")
+            if again == "yes":
+                continue
+            elif again == "no":
+                #dopocitej zbytek nahodne
+                remaining = 3 - len(chosen_gadgets)
+                random_gadgets = random.sample(
+                    [g for g in available if g not in chosen_gadgets],
+                    remaining
+                )
+                chosen_gadgets.extend(random_gadgets)
+                break
+            else:
+                print("I did not understand your answer. Please type 'yes' or 'no'. ")
+    return chosen_gadgets
+
+def random_build_validation():
+    build_choice = input("Do you want to choose your build? Type 'yes' or 'no'. ")
+    build = ""
+    if build_choice == "yes":
+        build = choose_build()
+    elif build_choice == "no":
+        build = random.choice(builds)
+    else:
+        print("I did not understand your answer. Please type 'yes' or 'no'. ")
+    return build
+        
+def random_weapon_validation(build):
+    weapon_choice = input("Do you want to choose your weapon? Type 'yes' or 'no'. ")
+    weapon_valid = ""
+    if weapon_choice == "yes":
+        weapon_valid = choose_weapon(build)
+    elif weapon_choice == "no":
+        weapon_valid = random.choice(loadouts[build]["weapons"])
+    else:
+        print("I did not understand your answer. Please type 'yes' or 'no'. ")
+    return weapon_valid
+
+def random_specialization_validation(build):
+    specialization_choice = input("Do you want to choose your specialization? Type 'yes' or 'no'. ")
+    specialization_valid = ""
+    if specialization_choice == "yes":
+        specialization_valid = choose_specialization(build)
+    elif specialization_choice == "no":
+        specialization_valid = random.choice(loadouts[build]["specializations"])
+    else:
+        print("I did not understand your answer, please type in 'yes' or 'no'. ")
+    return specialization_valid
+
+def random_gadget_validation(build):
+    gadget_choice = input("Do you want to choose your gadget? Type 'yes' or 'no'. ")
+    gadget_valid = ""
+    if gadget_choice == "yes":
+        gadget_valid = choose_multiple_gadgets(build)
+    elif gadget_choice == "no":
+        gadget_valid = random.sample(loadouts[build]["gadgets"] + shared_gadgets["gadgets"], 3)
+    else:
+        print("I did not understand your answer, please type in 'yes' or 'no'. ")
+    return gadget_valid
+
 def generate_loadout():
     mode = input("Type random for a completely random loadout or mix to specify your build: ").strip().lower()
     if mode == "random":
         build = random.choice(builds)
+        weapon = random.choice(loadouts[build]["weapons"])
+        specialization = random.choice(loadouts[build]["specializations"])
+        gadget = random.sample(loadouts[build]["gadgets"] + shared_gadgets["gadgets"], 3)
     elif mode == "mix":
-        print("Choose your build: 1. Light\n 2. Medium\n 3. Heavy\n")
-        while True:
-            selected_build = int(input("Enter your build choice, type only the number of your choice: ").strip().capitalize())
-            selected_build = builds[selected_build - 1]  # Convert number to build name
-            if selected_build in builds:
-                break
-            else:
-                print("Invalid choice. Please choose from Light, Medium, or Heavy.")
-        
-        build = selected_build
-        weapon = random.choice(loadouts[selected_build]["weapons"])
-        specialization = random.choice(loadouts[selected_build]["specializations"])
-        gadget = random.sample(loadouts[selected_build]["gadgets"] + shared_gadgets["gadgets"], 3)
+        build = random_build_validation()
+        weapon = random_weapon_validation(build)
+        specialization = random_specialization_validation(build)
+        gadget = random_gadget_validation(build)
     else:
         print("Invalid input. Please type 'random' or 'mix'.")
         return generate_loadout()
-        
     print(f"\nYour random loadout is:\nBuild: {build}\nWeapon: {weapon}\nSpecialization: {specialization}\nGadgets: {', '.join(gadget)}\n")
 
 generate_loadout()
